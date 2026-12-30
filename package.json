@@ -1,7 +1,7 @@
 {
   "name": "raidfox",
   "private": true,
-  "version": "0.1.9",
+  "version": "1.0.0",
   "description": "Проводник по квестам Escape from Tarkov: карты, маршруты, нужные предметы",
   "type": "module",
   "scripts": {
@@ -28,7 +28,7 @@
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "6.3.1",
-    "electron": "45.8.1",
+    "electron": "45.8.2",
     "electron-builder": "26.18.0",
     "leaflet": "1.9.4",
     "playwright-core": "1.66.0",
@@ -101,5 +101,11 @@
   },
   "dependencies": {
     "electron-updater": "6.8.11"
+  },
+  "overrides": {
+    "semver@7": "7.8.6",
+    "tar@7": "8.2.3",
+    "minimatch@9": "11.0.31",
+    "minimatch@10": "11.0.31"
   }
 }
