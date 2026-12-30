@@ -1,0 +1,77 @@
+.indoor-map .leaflet-container {
+    background-color: #0b1418;
+    background-image: linear-gradient(#87bbb20b 1px, transparent 1px), linear-gradient(90deg, #87bbb20b 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+.indoor-map .styled {
+    filter: drop-shadow(0 3px 5px #0008);
+}
+.indoor-map .map-label span {
+    padding: 3px 6px;
+    border-radius: 3px;
+    background: #101b21df;
+    color: #edf4ea;
+    letter-spacing: .065em;
+    font-size: 11px;
+    text-shadow: none;
+}
+.indoor-map .indoor-exit {
+    color: #b4ed93;
+    background: #102019f5;
+    border: 1px solid #86a957;
+    padding: 3px 7px;
+    font-weight: 700;
+    font-size: 12px;
+    box-shadow: 0 2px 4px #0005;
+}
+.indoor-exit::before { display: none; }
+.indoor-panel {
+    position: absolute;
+    left: 14px;
+    max-width: calc(100% - 28px);
+    flex-wrap: wrap;
+    bottom: 28px;
+    z-index: 610;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 6px 5px 12px;
+    background: #101c20f5;
+    border: 1px solid #536865;
+    border-radius: 6px;
+    box-shadow: 0 4px 18px #0006;
+}
+.indoor-title {
+    color: #c5d9d5;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+.deck { display: flex; max-width: 100%; gap: 3px; }
+.deck button, .deck select {
+    padding: 5px 10px;
+    font-size: 13px;
+    color: #e0e9e7;
+    background: #203036;
+    border: 1px solid #384c51;
+    border-radius: 3px;
+    cursor: pointer;
+}
+.deck select { width: 205px; min-width: 0; }
+.deck select.detail-mode { width: 116px; color: #9bdecd; }
+.indoor-tiles { pointer-events: none; }
+.indoor-tiles img { filter: contrast(1.08) brightness(1.1); }
+.indoor-map .leaflet-overlay-pane > svg { z-index: 3; }
+.indoor-map .leaflet-overlay-pane > .leaflet-image-layer:not(.base-map) { z-index: 3; }
+.tile-note { position: absolute; bottom: 110%; left: 0; width: 260px; padding: 5px 8px; background: #0b1418ef; color: #ebc988; }
+.deck button:hover, .deck select:hover { border-color: #deb778; }
+.deck button[aria-pressed=true] { background: #edc681; color: #111c1e; font-weight: 700; }
+.indoor-map .leaflet-control-scale-line {
+    border-color: #9fbbb7;
+    background: #112022cf;
+    color: #c9e1de;
+    text-shadow: none;
+    text-align: center;
+}
+@media (max-width: 1150px) { .indoor-title { display: none; } }

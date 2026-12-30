@@ -1,0 +1,32 @@
+# Проверка каждого коммита: типы, сборка, уязвимости зависимостей, которые попадают в приложение.
+name: CI
+on:
+  push:
+    branches: [main, dev, feature/public-planner]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # зависимости самого приложения — без уязвимостей уровня high и выше
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Prepare local build fixtures
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path data -Force | Out-Null
+          '[{"uid":"fixture","bsgId":"fixture","name":"Fixture","active":true}]' | Set-Content -Encoding utf8 data/quests.json
+          '{"regular":{"byTask":{},"items":{}},"pve":{"byTask":{},"items":{}}}' | Set-Content -Encoding utf8 data/quest-routing.json
+      - run: npm run build
+      - run: node --experimental-strip-types --test scripts/progress-import.test.mjs
+      - run: node scripts/check-plugins.mjs

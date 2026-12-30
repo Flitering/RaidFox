@@ -1,0 +1,16 @@
+node_modules/
+dist/
+# локальные цены, старый кэш карт и промежуточные файлы сборки
+public/data/
+public/maps/svg/
+public/maps/styled/
+public/ocr/
+# локальные файлы
+/data/
+*.log
+.DS_Store
+Thumbs.db
+release/
+/.tarkov-*-key
+
+*.sherpa
