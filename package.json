@@ -1,7 +1,7 @@
 {
   "name": "raidfox",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Проводник по квестам Escape from Tarkov: карты, маршруты, нужные предметы",
   "type": "module",
   "scripts": {

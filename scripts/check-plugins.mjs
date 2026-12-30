@@ -1,5 +1,6 @@
 // Run after npm run build. Optionally pass a locally approved package for the full cycle.
 import { _electron } from "playwright-core";
+import { raidPayload } from "../electron/plugin-package.mjs";
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile, mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -46,6 +47,10 @@ try {
     await mkdir(join(dir,"session-XYZ987"));
     await writeFile(join(dir,"session-XYZ987",".sherpa-session"), "session-XYZ987");
     await writeFile(join(dir,"session-ABC123","keep"), "keep");
+    for (const input of ["RaidFox/Raid/v2", "RaidFox/Raid/v1"]) {
+        const fake = Buffer.concat([Buffer.from(input + "\n"), Buffer.alloc(128)]);
+        assert.throws(() => raidPayload(fake), /Unsupported Raid API|Invalid Raid signature/);
+    }
     await launch("missing");
     assert.equal(await readFile(join(dir,"session-ABC123","keep"),"utf8"),"keep");
     await assert.rejects(readFile(join(dir,"session-XYZ987",".sherpa-session")), {code:"ENOENT"});
@@ -56,6 +61,11 @@ try {
         await dialogs(pack,0);
         await page.locator(".plugin-panel button").first().click();
         await page.locator(".plugin-panel .primary").waitFor();
+        await dialogs(bad,1);
+        await assert.rejects(action("install"));
+        assert.equal(await action("status"),"installed");
+        await dialogs(pack,1);
+        assert.equal(await action("install"),"installed");
         assert.equal(await action("enable"),"installed");
         await dialogs(pack,1);
         await action("enable");
@@ -74,10 +84,10 @@ try {
         await dialogs(pack,1);
         await action("enable");
         await close();
-        await writeFile(join(dir,"raid.sherpa"), "tampered");
+        await writeFile(join(dir,"raid.raidfox"), "tampered");
         await launch("invalid");
         await dialogs(pack,1);
         assert.equal(await action("remove"),"missing");
-        await assert.rejects(readFile(join(dir,"raid.sherpa")), {code:"ENOENT"});
+        await assert.rejects(readFile(join(dir,"raid.raidfox")), {code:"ENOENT"});
     }
 } finally { await close(); }

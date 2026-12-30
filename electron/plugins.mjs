@@ -1,12 +1,12 @@
 import { app, BrowserWindow, dialog } from "electron";
 import fs from "node:fs";
 import path from "node:path";
-import { createHash } from "node:crypto";
+import { raidPayload } from "./plugin-package.mjs";
 import { gunzipSync } from "node:zlib";
 
-const digest = "657b4d8f58e9c7b8a074d9b49a8ef29f79720410535a1c2e6b75de403f124ff5";
 const dir = path.join(app.getPath("userData"), "plugins");
-const file = path.join(dir, "raid.sherpa");
+const oldFile = path.join(dir, "raid.sherpa");
+const file = fs.existsSync(oldFile) ? oldFile : path.join(dir, "raid.raidfox");
 const enabled = path.join(dir, "raid.enabled");
 const loading = path.join(dir, "raid.starting");
 const limit = 48 * 1024 * 1024;
@@ -18,8 +18,7 @@ function verify(filename) {
     const stat = fs.lstatSync(filename);
     if (!stat.isFile() || stat.size > limit) throw Error("Invalid plugin file");
     const payload = fs.readFileSync(filename);
-    if (createHash("sha256").update(payload).digest("hex") !== digest) throw Error("Unsupported Raid package");
-    return payload;
+    return { bytes: payload, archive: raidPayload(payload) };
 }
 function state() {
     if (active) return "active";
@@ -40,7 +39,7 @@ function writeAtomic(target, bytes) {
     } finally { fs.rmSync(tmp, {recursive:true,force:true}); }
 }
 
-// Only the pinned archive can reach decompression. Never execute a file selected by the renderer.
+// Only authenticated archives can reach decompression. Never execute a file selected by the renderer.
 function cleanInterruptedSessions() {
     // The single-instance lock is held. Only remove our own marked, direct children.
     if (!fs.existsSync(dir) || fs.lstatSync(dir).isSymbolicLink()) return;
@@ -67,7 +66,7 @@ export function prepareRaid() {
         return;
     }
     try {
-        const files = JSON.parse(gunzipSync(verify(file), {maxOutputLength: 96 * 1024 * 1024}));
+        const files = JSON.parse(gunzipSync(verify(file).archive, {maxOutputLength: 96 * 1024 * 1024}));
         writeAtomic(loading, "1");
         runtime = fs.mkdtempSync(path.join(dir, "session-"));
         fs.writeFileSync(path.join(runtime, ".sherpa-session"), path.basename(runtime), {flag:"wx"});
@@ -104,12 +103,12 @@ export function registerPlugins(handle, main) {
             if (action === "install" && !active) {
                 const selection = await dialog.showOpenDialog(win, {
                     title: t("Выберите пакет Raid", "Select Raid package"),
-                    properties:["openFile"], filters:[{name:"RaidFox",extensions:["sherpa"]}]
+                    properties:["openFile"], filters:[{name:"RaidFox",extensions:["raidfox","sherpa"]}]
                 });
                 if (!selection.canceled) {
                     const payload = verify(selection.filePaths[0]);
                     clearFlag(enabled);
-                    writeAtomic(file, payload);
+                    writeAtomic(file, payload.bytes);
                 }
                 return state();
             }

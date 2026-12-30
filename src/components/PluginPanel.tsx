@@ -28,12 +28,13 @@ export default function PluginPanel() {
                 : status === "invalid" ? t("Несовместимый пакет","Incompatible package")
                 : status === "missing" ? t("Не установлен","Not installed") : "…"}</span>
         </div>
-        <p className="hint">{t("Локальный пакет .sherpa. Установка не включает модуль. Переключение перезапустит RaidFox. Прогресс останется в профиле.",
-            "Local .sherpa package. Installed disabled. Switching modes restarts RaidFox and keeps your progress.")}</p>
+        <p className="hint">{t("Выберите файл .raidfox. Установка не включает модуль. Переключение перезапустит RaidFox. Прогресс останется в профиле.",
+            "Select a .raidfox file. Installed disabled. Switching modes restarts RaidFox and keeps your progress.")}</p>
         {status === "installed" && <p className="hint warn">{t("Raid получает доступ к экрану и файлам игры. Использование может повлечь блокировку аккаунта.",
             "Raid can access your screen and game files. Use may result in an account suspension.")}</p>}
         <div className="row">
             {(status === "missing" || status === "invalid") && <button disabled={busy} onClick={() => run("install")}>{t("Установить из файла","Install from file")}</button>}
+            {status === "installed" && <button disabled={busy} onClick={() => run("install")}>{t("Обновить из файла","Update from file")}</button>}
             {status === "installed" && <button disabled={busy} className="primary" onClick={() => run("enable")}>{t("Включить Raid","Enable Raid")}</button>}
             {status === "active" && <button disabled={busy} onClick={() => run("disable")}>{t("Отключить Raid","Disable Raid")}</button>}
             {(status === "installed" || status === "invalid") && <button disabled={busy} onClick={() => run("remove")}>{t("Удалить плагин","Uninstall plugin")}</button>}
